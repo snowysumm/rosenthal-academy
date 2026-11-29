@@ -228,11 +228,12 @@ function teachRoom(k,destination) {
   next.className = 'room-lesson';
   line.parentElement.append(next);
 }
+const eventArt = {
+  moy: { file: 'moy-tea-cake-CG.webp', caption: '紅茶與蛋糕' },
+  noctiel: { file: 'noctiel-moon-letter-CG.webp', caption: '月夜遞信' },
+};
+
 function renderGallery() {
-  const eventArt = {
-    moy: { file: 'moy-tea-cake-CG.webp', caption: '紅茶與蛋糕' },
-    noctiel: { file: 'noctiel-moon-letter-CG.webp', caption: '月夜遞信' },
-  };
   $('view').innerHTML = '<h2>私人相冊</h2><div class="gallery">'+Object.keys(rooms).map(k => {
     const unlocked = s.album[k] || Number(s.affection[k])>=3;
     const art = eventArt[k];
