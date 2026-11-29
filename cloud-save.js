@@ -4,6 +4,7 @@ import { syncDecision, syncPayload, validSave } from './cloud-save-core.js';
 const guestKey = 'rosenthal-v1';
 const sdk = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const saveDelay = 20000;
+const testSaveField = 'rosenthalSyncTestV1';
 let account, auth, api, timer, busy = false, status = '使用本機存檔';
 let conflict, lastSync, applying = false;
 let lastAttempt = 0;
@@ -86,8 +87,16 @@ function paint() {
   }
   if (!api) return;
   if (!account) {
-    action('使用 Google 登入', () => api.signInWithPopup(auth, new api.GoogleAuthProvider())
-      .catch(error => update('登入未完成（' + (error.code || '連線錯誤') + '）')));
+    action('使用 Google 登入', () => {
+      // Invoke the popup directly from the click so Safari retains user activation.
+      api.signInWithPopup(auth, new api.GoogleAuthProvider()).catch(error => {
+        if (error.code === 'auth/popup-blocked' || error.code === 'auth/web-storage-unsupported') {
+          update('無法開啟 Google 登入 · 請用 Safari 或 Chrome 直接開啟學院，並允許登入彈出視窗');
+          return;
+        }
+        update('登入未完成（' + (error.code || '連線錯誤') + '）');
+      });
+    });
     return;
   }
   if (conflict) {
@@ -123,7 +132,10 @@ function download(raw, name) {
 function readRemote(result) {
   if (!result.exists()) return null;
   const data = result.data();
-  if (!validSave(data.save) || !Number.isSafeInteger(data.revision) || data.revision < 1) {
+  // The test site stores its save in one separate field of the same user document.
+  const fields = Object.keys(data);
+  if (fields.length === 1 && fields[0] === testSaveField) return null;
+  if (typeof data.save !== 'string' || !validSave(data.save) || !Number.isSafeInteger(data.revision) || data.revision < 1) {
     throw new Error('雲端存檔格式無法辨識，請先保留備份');
   }
   return { save: data.save, revision: data.revision };
@@ -177,6 +189,7 @@ async function sync(choice) {
     }
     if (decision === 'push') {
       if (!localPayload || new TextEncoder().encode(localPayload).length > 900000) throw new Error('存檔大小超過同步上限');
+      if (observed === Number.MAX_SAFE_INTEGER) throw new Error('雲端存檔版本已達上限');
       await api.runTransaction(api.db, async tx => {
         const latest = readRemote(await tx.get(ref));
         if (current !== account || localStorage.getItem(accountKey(current.uid)) !== current.persisted) {
@@ -185,7 +198,11 @@ async function sync(choice) {
         if ((latest?.revision ?? 0) !== observed || latest?.save !== remote?.save) {
           throw new Error('雲端已有較新的進度，請重新同步');
         }
-        tx.set(ref, { save: localPayload, revision: observed + 1, updatedAt: api.serverTimestamp() });
+        tx.set(ref, {
+          save: localPayload,
+          revision: observed + 1,
+          updatedAt: api.serverTimestamp()
+        }, { mergeFields: ['save', 'revision', 'updatedAt'] });
       });
     }
     if (current !== account) return false;
