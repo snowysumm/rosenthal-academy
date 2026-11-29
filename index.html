@@ -69,6 +69,17 @@ header{gap:12px;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){.vn .room-stage img{transition:none}}
 .hero-kicker{margin:0 0 10px;color:#fff2d6;font-size:1rem;font-weight:600;line-height:1.45}
 .hero h1,.hero small,.hero #welcomeQuote{text-shadow:0 1px 4px #171b18,0 0 10px #171b18b3}
+@media(max-width:600px){
+  body{font-family:"Songti TC","Noto Serif TC","PMingLiU",Georgia,serif}
+  button{font-family:inherit}
+  .hero-kicker{font-weight:500}
+  .hero{display:block;min-height:0;padding:0;overflow:hidden;background:#202724}
+  .hero::before{content:"";display:block;aspect-ratio:1672 / 941;background:url(homepage-candidate.webp) center / contain no-repeat}
+  .hero>div{max-width:none;padding:16px 18px 20px}
+  .hero h1{margin:0;font-size:clamp(1.45rem,6vw,1.85rem);line-height:1.35}
+  .hero .welcome-block{margin:10px 0 14px}
+  .hero>div>button{margin:0}
+}
 </style><header><span>✧ ROSENTHAL ACADEMY</span><small id="stats"></small></header><main><p class="hero-kicker">私立羅森塔爾學院 · 入學篇</p><section class="hero"><div><h1>大小姐，歡迎入學。</h1><div class="welcome-block"><p id="welcomeQuote"></p><small id="welcomeAuthor"></small></div><button onclick="go('tasks')">開始今日課程</button></div></section><div class="visit"><button onclick="enterRoom('moy')"><small>MOY</small><span>學生會長室</span></button><button onclick="enterRoom('noctiel')"><small>NOCTIEL</small><span>文學部圖書館</span></button></div><nav id="nav" aria-label="校園導覽"></nav><section id="view" class="panel"></section></main><footer>羅森塔爾學院 · V1.6.1 · 私人學習檔案</footer><script src="release-1.6.js"></script><script>
 const $=id=>document.getElementById(id);const fresh=()=>({known:[],done:[],wrong:[],review:{},xp:0,days:[],en:null,notes:''});let s=fresh();try{s={...s,...JSON.parse(localStorage.getItem('rosenthal-v1')||'{}')}}catch(e){};let page='daily',script=0,selected=0,qi=0,score=0,locked=false,mode='';const today=()=>new Date().toLocaleDateString('sv-SE');function save(){try{localStorage.setItem('rosenthal-v1',JSON.stringify(s))}catch(e){$('stats').title='本機儲存不可用，請匯出備份'}$('stats').textContent='Lv. '+(1+Math.floor(s.xp/100))+' · '+s.xp+' EXP'}function reward(n){s.xp+=n;if(!s.days.includes(today()))s.days.push(today());save()}function say(t,l){if(!('speechSynthesis'in window)){alert('此瀏覽器不支援語音');return}let u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}
 const hira='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん',kata='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン',roma='a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n'.split(' ');
