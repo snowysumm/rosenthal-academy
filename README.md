@@ -40,4 +40,5 @@ Canvas 像素檢查確認，現有八張表情 WebP 含透明通道，但外緣�
 
 - 八張透明立繪沿用上表的檔名，並已逐檔核對為原 `Rosenthal_V16_art.zip` 內的 768 × 1024 WebP。
 - `homepage-candidate.webp` 是同一 ZIP 內的書房合照（1672 × 941）。長廊合照原稿待補，兩張齊備後再啟用輪播，第三張黃昏庭院留待後續。
-- 待補 CG 原稿為莫伊熱可可、莫伊紅茶蛋糕、墨夜月夜遞信。
+- 私人相冊在原有解鎖條件達成後顯示莫伊紅茶與蛋糕（`moy-tea-cake-CG.webp`）與墨夜月夜遞信（`noctiel-moon-letter-CG.webp`）。兩張皆為 1672 × 941 WebP，取自 `Rosenthal_V161_verified_plus_CG.zip`。
+- 待補 CG 原稿為莫伊熱可可。

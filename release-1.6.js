@@ -229,9 +229,14 @@ function teachRoom(k,destination) {
   line.parentElement.append(next);
 }
 function renderGallery() {
+  const eventArt = {
+    moy: { file: 'moy-tea-cake-CG.webp', caption: '紅茶與蛋糕' },
+    noctiel: { file: 'noctiel-moon-letter-CG.webp', caption: '月夜遞信' },
+  };
   $('view').innerHTML = '<h2>私人相冊</h2><div class="gallery">'+Object.keys(rooms).map(k => {
     const unlocked = s.album[k] || Number(s.affection[k])>=3;
+    const art = eventArt[k];
     return `<section><h3>${rooms[k].name}</h3><figure><img src="${k}.webp" alt="${rooms[k].name}全身立繪" loading="lazy"><figcaption>學院肖像</figcaption></figure>
-      ${unlocked ? `<figure><img src="${k}-special.webp" alt="${rooms[k].name}私人邀約紀念" loading="lazy"><figcaption>${k==='moy'?'會長室的茶會':'圖書館的夜讀'}</figcaption></figure>` : '<p>好感度達 3 後開啟私人邀約與紀念插畫。問候或初次通過角色的課程可增加好感。</p>'}</section>`;
+      ${unlocked ? `<figure><img src="${art.file}" alt="${rooms[k].name}・${art.caption}" loading="lazy"><figcaption>${art.caption}</figcaption></figure>` : '<p>好感度達 3 後開啟私人邀約與紀念插畫。問候或初次通過角色的課程可增加好感。</p>'}</section>`;
   }).join('')+'</div>';
 }
