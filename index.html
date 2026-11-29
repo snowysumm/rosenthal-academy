@@ -63,7 +63,8 @@ header{gap:12px;flex-wrap:wrap}
 @supports(height:1svh){.room-stage{--stage-height:clamp(260px,57svh,590px)}}
 @media(max-width:600px){
   .hero{align-items:flex-end}
-  .vn .dialogue{padding:12px}
+  .vn .dialogue{padding-block:10px;padding-inline:12px;row-gap:6px}
+  .vn .dialogue>p{margin-block:0.8em;min-height:39px}
   .vn .dialogue>button{min-height:44px;font-size:13px}
   .kana button{min-height:44px}
 }
@@ -75,10 +76,18 @@ header{gap:12px;flex-wrap:wrap}
   .hero-kicker{font-weight:500}
   .hero{display:block;min-height:0;padding:0;overflow:hidden;background:#202724}
   .hero::before{content:"";display:block;aspect-ratio:1672 / 941;background:url(homepage-candidate.webp) center / contain no-repeat}
-  .hero>div{max-width:none;padding:16px 18px 20px}
+  .hero>div{max-width:none;padding:13px 18px 16px}
   .hero h1{margin:0;font-size:clamp(1.375rem,5.65vw,1.625rem);line-height:1.45}
-  .hero .welcome-block{margin:10px 0 14px}
+  .hero .welcome-block{margin:8px 0 11px}
   .hero>div>button{margin:0}
+  .hero>div>button,.visit button,nav button,.vn .dialogue>button{
+    border-width:0.75px;
+    border-color:#a38c6bcc;
+    min-height:44px;
+  }
+  .visit button,.vn .dialogue>button{min-width:44px}
+  .visit button{min-height:100px}
+  nav button{min-height:78px}
 }
 </style><header><span>✧ ROSENTHAL ACADEMY</span><small id="stats"></small></header><main><p class="hero-kicker">私立羅森塔爾學院 · 入學篇</p><section class="hero"><div><h1>大小姐，歡迎入學。</h1><div class="welcome-block"><p id="welcomeQuote"></p><small id="welcomeAuthor"></small></div><button onclick="go('tasks')">開始今日課程</button></div></section><div class="visit"><button onclick="enterRoom('moy')"><small>MOY</small><span>學生會長室</span></button><button onclick="enterRoom('noctiel')"><small>NOCTIEL</small><span>文學部圖書館</span></button></div><nav id="nav" aria-label="校園導覽"></nav><section id="view" class="panel"></section></main><footer>羅森塔爾學院 · V1.6.1 · 私人學習檔案</footer><script src="release-1.6.js"></script><script>
 const $=id=>document.getElementById(id);const fresh=()=>({known:[],done:[],wrong:[],review:{},xp:0,days:[],en:null,notes:''});let s=fresh();try{s={...s,...JSON.parse(localStorage.getItem('rosenthal-v1')||'{}')}}catch(e){};let page='daily',script=0,selected=0,qi=0,score=0,locked=false,mode='';const today=()=>new Date().toLocaleDateString('sv-SE');function save(){try{localStorage.setItem('rosenthal-v1',JSON.stringify(s))}catch(e){$('stats').title='本機儲存不可用，請匯出備份'}$('stats').textContent='Lv. '+(1+Math.floor(s.xp/100))+' · '+s.xp+' EXP'}function reward(n){s.xp+=n;if(!s.days.includes(today()))s.days.push(today());save()}function say(t,l){if(!('speechSynthesis'in window)){alert('此瀏覽器不支援語音');return}let u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}
