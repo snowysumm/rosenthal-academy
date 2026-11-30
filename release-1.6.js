@@ -92,8 +92,13 @@ function calendarDay(base, offset) {
   return date.toLocaleDateString('sv-SE');
 }
 
+function learnedCards() {
+  return vocab.map((_,i)=>i).filter(i=>{const jp=lessons.findIndex(l=>l[2]===vocab[i][0]); const en=ec.findIndex(l=>l[1]===vocab[i][0]); return (jp>=0 && s.done.includes(jp)) || (en>=0 && s.engDone.includes(en));});
+}
+let reviewLanguage='all', reviewMessage='';
+function visibleLearnedCards(){return learnedCards().filter(i=>reviewLanguage==='all'||vocab[i][2]===reviewLanguage);}
 function dueCards() {
-  return vocab.map((_,i) => i).filter(i => {
+  return visibleLearnedCards().filter(i => {
     const due = s.review[i]?.due;
     return typeof due !== 'string' || due <= today();
   });
@@ -102,17 +107,17 @@ function dueCards() {
 let scheduledOnly = true;
 function renderCards() {
   const due = dueCards();
-  const available = scheduledOnly ? due : vocab.map((_,i) => i);
+  const available = scheduledOnly ? due : visibleLearnedCards();
   if (!available.includes(vi)) vi = available[0] ?? 0;
   const card = vocab[vi];
-  const status = '<h2>單字圖鑑</h2><p>目前待複習 '+due.length+' 張 · 全部 '+vocab.length+' 張</p><button onclick="switchCardMode()">'+(scheduledOnly?'瀏覽全部':'只看待複習')+'</button>';
+  const status = '<h2>單字圖鑑</h2><div><button onclick="reviewLanguage=\'all\';flipped=false;renderCards()">全部</button><button onclick="reviewLanguage=\'ja-JP\';flipped=false;renderCards()">日文</button><button onclick="reviewLanguage=\'en-US\';flipped=false;renderCards()">英文</button></div><p role="status">'+reviewMessage+'</p><p>目前待複習 '+due.length+' 張 · 全部 '+visibleLearnedCards().length+' 張</p><button onclick="switchCardMode()">'+(scheduledOnly?'瀏覽全部':'只看待複習')+'</button>';
   $('view').innerHTML = status + (available.length ? `
     <div class="answer"><h3>${card[0]}</h3><p>${flipped ? card[1] : '先回想意思，再翻面確認。'}</p></div>
     <button onclick="flipped=!flipped;render()">翻面</button>
     <button onclick="say(vocab[vi][0],vocab[vi][2])">發音</button>
     <button onclick="rate(false)" ${flipped?'':'disabled'}>不熟悉</button>
     <button onclick="rate(true)" ${flipped?'':'disabled'}>熟悉</button>
-    <button onclick="nextCard()">下一張</button>` : '<p>今天的到期卡片已完成。</p>');
+    <button onclick="nextCard()">下一張</button>` : '<p>目前沒有待複習卡片。完成課程後會加入已學單字。</p>');
 }
 function switchCardMode() {
   scheduledOnly = !scheduledOnly;
@@ -120,7 +125,7 @@ function switchCardMode() {
   renderCards();
 }
 function nextCard() {
-  const available = scheduledOnly ? dueCards() : vocab.map((_,i) => i);
+  const available = scheduledOnly ? dueCards() : visibleLearnedCards();
   vi = available[(available.indexOf(vi)+1)%available.length] ?? 0;
   flipped = false;
   renderCards();
@@ -150,6 +155,7 @@ function rate(ok) {
     }
   }
   if (!s.days.includes(day)) s.days.push(day);
+  reviewMessage = ok ? '已記錄熟悉；下次複習：'+s.review[vi].due : '已記錄不熟悉；本日稍後再練習。';
   save();
   nextCard();
 }
