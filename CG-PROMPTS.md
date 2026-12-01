@@ -100,44 +100,40 @@ Composition: medium close-up from chest up, Noctiel left of center, notebook occ
 
 ## 3. 共同主線第一章 CG（`shared-01-CG`）
 
-**時間與地點**：玻璃花房，深夜，滿月。用第 4 張背景生成，或者附上第 4 張當作參考圖。
+**第二版（2026-12-01 晚上）。** 第一版生出來像兩個人舉著書在拍宣傳照：構圖左右對稱、兩人並排站、一起盯著鏡頭，書也像告示牌一樣被舉起來，看起來很詭異。這是提示詞的問題，所以第二版改成抓一個自然發生的瞬間：
 
-**畫面重點**：舊閱讀桌旁，莫伊和墨夜一左一右，兩人一起捧著一本打開的舊手記，把翻到最後一頁的那一面轉向觀者。那一頁是空白的，前一頁寫滿兩種交錯的筆跡。
+- 一坐一站，兩人有前後的距離，構圖不對稱。
+- 只有莫伊抬頭看觀者，墨夜在看透光紙。
+- 手記平放在桌上，由莫伊把它轉向觀者。
 
-**桌上的道具**：
-
-- 兩半舊借書卡並排拼在一起。
-- 一朵壓乾的紫色桔梗。
-- 一把黃銅小鑰匙。
-
-**光影**：左邊是莫伊的暖色桌燈，右邊是墨夜那一側照進來的冷色月光。一暖一冷，兩人的份量相等，誰都不是主角。
+**場景**：玻璃花房，深夜，滿月。附上 `greenhouse.webp` 當作參考圖。
 
 ```
-[共通段落]
+Create a 16:9 landscape visual novel event CG. Use the attached greenhouse background as the setting.
 
-Two characters, equal visual weight, standing side by side behind an antique wooden reading table.
+Style: high-end otome game CG, semi-realistic Japanese anime style, refined bishounen aesthetic, sophisticated East Asian facial features, highly detailed painterly rendering, cinematic realism, realistic skin texture, finely rendered hair strands, muted low-saturation palette, elegant and intimate atmosphere. Anatomically correct hands with five fingers each.
 
-Moy (left): handsome young adult East Asian man, warm chestnut-brown short hair with a natural 6:4 side part, warm amber-brown eyes behind thin gold metal-rimmed glasses, no moles, white collared shirt, deep burgundy striped silk tie, dark brown tweed waistcoat with a thin gold watch chain. No earrings.
+This is a candid, natural moment, not a posed portrait. Asymmetric composition with depth; the two men are at different distances from the camera and doing different things.
 
-Noctiel (right): handsome 28-year-old East Asian man, taller than Moy by a few centimeters, ink-black medium-length layered hair with midnight-blue undertones, wispy bangs over deep grey narrow eyes, no moles, a single silver crescent-moon earring on his left ear only, silver ring on his right hand, deep plum-black academic coat with gold vine embroidery over a black high-neck inner top.
+Moy (seated, left of center, closer to the camera): handsome young adult East Asian man, warm chestnut-brown short hair with a natural 6:4 side part, warm amber-brown eyes behind thin gold metal-rimmed glasses, no moles, white collared shirt, deep burgundy striped silk tie, dark brown tweed waistcoat with a thin gold watch chain, leather wristwatch on his left wrist, no earrings. He sits at the antique reading table, body angled three-quarters, and with both hands gently turns an old open hand-bound journal lying flat on the table so it faces the viewer. He glances up at the viewer with a warm, soft smile, as if saying it is your turn.
 
-Scene: inside a Victorian glass conservatory at night that was once a reading room, slender dark-green wrought-iron frames and arched glass panes, a full moon visible through the glass roof, hanging ferns and climbing jasmine, potted purple Chinese bellflowers, a tall glass-fronted wooden cabinet standing open with its small door ajar.
+Noctiel (standing, right, half a step behind the table): handsome 28-year-old East Asian man, taller, ink-black medium-length layered hair with subtle midnight-blue undertones, wispy bangs over deep grey narrow eyes, no moles, a single silver crescent-moon earring on his left ear only, a silver ring on his right hand, deep plum-black academic coat with delicate gold vine embroidery worn open over a black high-neck top. He rests his right hand on the table edge and with his left hand holds a single sheet of translucent tracing paper up toward the moonlight, studying it with a relaxed, quiet half-smile; his face in three-quarter view, eyes on the paper.
 
-Moment: Together they hold an old open hand-bound language journal and turn it toward the viewer. Moy supports the left cover with his right hand, Noctiel supports the right cover with his left hand, their free hands resting on the table edge. The left page is filled with two different styles of faded handwriting interleaved, rendered small and illegible, with a sheet of translucent tracing paper tucked between the pages glowing faintly in the moonlight. The right page, the last page, is completely blank. On the table in the foreground: two halves of an old yellowed library borrowing card placed edge to edge to form one card, their writing left blank or illegible; a pressed dried purple bellflower; a small antique brass key.
+The journal on the table: left page filled with two styles of faded handwriting, small and illegible; right page, the last page, completely blank. Also on the table: two halves of an old yellowed library card placed edge to edge with no legible writing, a pressed dried purple bellflower, a small antique brass key, and the glass vase of purple bellflowers from the background.
 
-Expressions: Moy wears a gentle, warm smile with softened eyes; Noctiel wears a relaxed half-smile; both look directly at the viewer, calm and welcoming, sharing the moment rather than competing for attention.
+Lighting: warm amber light from the green-shaded brass reading lamp falls on Moy and the journal; cool silver-blue moonlight through the glass roof falls on Noctiel and makes the tracing paper glow softly. Gentle depth of field.
 
-Lighting: warm amber light from a small brass reading lamp on the left lights Moy's side and the handwritten page; cool silver-blue moonlight from the glass roof on the right lights Noctiel's side and the blank page; the two light temperatures meet softly at the center of the journal. Subtle reflections on the glass panes, gentle depth of field.
+Camera: from the viewer's seat across the table, at seated eye level, slightly off-center to the left. Waist-up framing for Moy, mid-thigh-up for Noctiel.
 
-Composition: medium shot from waist up, symmetrical framing with the open journal at the exact center, table props in the lower foreground in sharp focus, conservatory glass and plants softly out of focus behind them.
+Avoid: symmetrical framing, both men standing side by side, both staring into the camera, holding the book up like a sign, stiff poses, identical expressions, flat facial lighting, distorted anatomy, deformed hands, extra fingers, legible text, gibberish lettering, beauty marks, watermark, extra people.
 ```
 
 **這張要特別檢查的**：
 
-- 四隻手，每一隻都要五根手指。兩人共同捧書的地方最容易出錯。
-- 兩人的身高差要明顯但不誇張。墨夜比較高，莫伊戴眼鏡。
-- 空白頁必須完全空白。
-- 借書卡上的字留到後製再疊。
+- 一坐一站，構圖不能對稱。
+- 只有莫伊看鏡頭。
+- 墨夜的戒指在右手，耳環在左耳。
+- 空白頁要完全空白。
 
 ---
 
