@@ -207,12 +207,26 @@ kana17Open=function(i){
  const buttons=panel.querySelectorAll('.writing-actions button');buttons[0].onclick=()=>{strokes.pop();redraw()};buttons[1].onclick=()=>{strokes=[];drafts.set(current,strokes);active=null;pointer=null;redraw()};buttons[2].onclick=()=>say(current,'ja-JP');choose(current);
 };
 
+
+const similarKana17=['シツ','ソン','ノメ','クケタ','コユ','ウワフ','ぬめ','わねれ','るろ','はほ','きさ','いり'];
+const soundPairs17=[['おばさん','おばあさん','短音與長音'],['きて','きって','促音'],['びよういん','びょういん','拗音'],['ここ','こうこう','短音與長音'],['しゅじん','しゅうじん','短音與長音']];
+function contrastQuestions17(index,random=Math.random){
+ const learned=new Set([...(s.kana17Done||[]),index].flatMap(j=>[...(kana17[j]?.[1]||'')]));
+ const current=new Set([...kana17[index][1]]);
+ const make=(prompt,options,explanation)=>{const correct=options[Math.floor(random()*options.length)];const opts=[...options];for(let i=opts.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}return [prompt,opts,opts.indexOf(correct),explanation+'：'+correct,correct]};
+ const groups=similarKana17.map(g=>[...g].filter(c=>learned.has(c))).filter(g=>g.length>=2&&g.some(c=>current.has(c)));
+ const out=groups.map(g=>make('相似假名・聽音選字（'+g.join('／')+'）',g,'正確字形'));
+ if(index===14||(s.kana17Done||[]).includes(14)){for(const [a,b,label] of soundPairs17){if([...a+b].every(c=>learned.has(c)))out.push(make('特殊發音・聽音辨別（'+label+'）',[a,b],label));}}
+ return out;
+}
+const contrastOpen17=kana17Open;
+kana17Open=function(i){contrastOpen17(i);const qs=contrastQuestions17(i);if(!qs.length)return;const p=document.createElement('p');p.textContent='本課混合測驗另含 '+qs.length+' 題相似假名／特殊發音聽辨。';$('view').append(p);};
 const writingQuizBase17=quiz;
 let writingQuizAdded17=false;
 const writingStart17=kana17Quiz;
 kana17Quiz=function(){writingQuizAdded17=false;writingStart17();};
 quiz=function(){
- if(mode==='kana17'&&!writingQuizAdded17){writingQuizAdded17=true;const chars=kana17[kana17Index][1];const units=kana17Index===13?chars.match(/.{2}/g):[...chars];const extra=units.filter(c=>c!=='っ').map((c,i)=>{const idx=hira.indexOf(c)>=0?hira.indexOf(c):kata.indexOf(c);const roman=idx>=0?roma[idx]:null;return ['手寫默寫', [c,'尚未記熟'],0,'正確字形：'+c,null,{c,roman:i%2===0?roman:null}];});if(kana17Index===14)extra.push(['手寫默寫',['きって','尚未記熟'],0,'正確字形：きって',null,{c:'きって',roman:null}]);questions=[...questions,...extra];}
+ if(mode==='kana17'&&!writingQuizAdded17){writingQuizAdded17=true;const chars=kana17[kana17Index][1];const units=kana17Index===13?chars.match(/.{2}/g):[...chars];const extra=units.filter(c=>c!=='っ').map((c,i)=>{const idx=hira.indexOf(c)>=0?hira.indexOf(c):kata.indexOf(c);const roman=idx>=0?roma[idx]:null;return ['手寫默寫', [c,'尚未記熟'],0,'正確字形：'+c,null,{c,roman:i%2===0?roman:null}];});if(kana17Index===14)extra.push(['手寫默寫',['きって','尚未記熟'],0,'正確字形：きって',null,{c:'きって',roman:null}]);questions=[...questions,...contrastQuestions17(kana17Index),...extra];}
  const q=questions[qi];if(mode!=='kana17'||!q?.[5]){writingQuizBase17();return}
  locked=false;const {c,roman}=q[5],v=$('view');v.innerHTML='<small>'+ (qi+1)+'/'+questions.length+' · 手寫默寫</small><progress value="'+qi+'" max="'+questions.length+'"></progress><h2>'+(roman?'請寫出 '+roman+' 的假名':'聽音後寫出假名')+'</h2><button id="writeAudio17">播放發音</button><div class="writing-square"><canvas width="600" height="600" aria-label="默寫區"></canvas></div><div class="writing-actions"><button id="writeUndo17">復原</button><button id="writeClear17">清除</button><button id="writeSubmit17">核對答案</button><button id="writeSkip17">想不起來</button></div><div id="writeCompare17"></div><div id="feedback"></div>';
  const canvas=v.querySelector('canvas'),ctx=canvas.getContext('2d');let strokes=[],active=null,pointer=null,revealed=false;
