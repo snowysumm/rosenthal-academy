@@ -280,8 +280,8 @@
               el('span', { class: 'nh-dot', text: done ? '✓' : String(i + 1) }),
               el('span', {}, el('b', { text: u.title }), el('small', { class: 'nh-jp', text: `${u.level} · ${u.jp} · ${parts}/5` })));
           }),
-          NH_PLANNED.map(([lv, t, jp], j) => el('div', { class: 'nh-node is-planned' }, el('span', { class: 'nh-dot', text: String(NH_UNITS.length + j + 1) }),
-            el('span', {}, el('b', { text: t }), el('small', { class: 'nh-jp', text: `${lv} · ${jp} · 墨夜編寫中` }))))),
+          NH_PLANNED.length ? el('div', { class: 'nh-node is-planned' }, el('span', { class: 'nh-dot', text: '…' }),
+            el('span', {}, el('b', { text: `第 ${NH_UNITS.length + 1}–${NH_UNITS.length + NH_PLANNED.length} 課` }), el('small', { text: '墨夜編寫中，' + NH_PLANNED.slice(0, 3).map(x => x[1]).join('、') + '…' }))) : null),
         el('p', { class: 'nh-foot', text: '建議每天 15 分鐘。答錯的題目會在幾題後再出現，並排進隔天複習；錯得越多，出現得越頻繁。' })));
   }
   function greeting(doneCount) {
@@ -313,7 +313,7 @@
   function sessionView() {
     const it = sess.queue[sess.pos], u = unitById(it.u);
     const title = sess.task === 'review' ? '穿插複習' : sess.task === 'wrong' ? '錯題練習' : TASKS.find(x => x[0] === sess.task)[1];
-    const box = el('div', { class: 'nh-paper' },
+    const box = el('div', { class: 'nh-paper nh-insession' },
       el('div', { class: 'nh-sesstop' },
         el('button', { 'aria-label': '離開練習，已作答的題目會保留', onclick: () => { addTime(); tick = 0; nav('home'); } }, '✕'),
         el('progress', { value: sess.pos, max: sess.queue.length }),
@@ -511,6 +511,7 @@
     else if (view === 'stats') node = statsView();
     else { view = 'home'; node = homeView(); }
     v.replaceChildren(node);
+    if (typeof campusBack === 'function') campusBack();
   }
 
   // ---------- 接進學院 ----------
@@ -530,85 +531,82 @@
   const baseGo = go;
   go = function (p) { if (p === 'nihongo' && !['session'].includes(view)) { view = 'home'; sess = null; } baseGo(p); };
 
-  const entrance = el('button', { class: 'nh-entrance', onclick: () => go('nihongo') }, el('small', { text: 'NIHONGO' }), '墨夜的日語手帳');
-  $('nav').prepend(entrance);
+  // 學院選單用的今日摘要
+  window.nhSummary = function () {
+    const log = todayLog();
+    return { done: TASKS.filter(([k]) => log.tasks[k]).length, total: TASKS.length, due: dueCount() };
+  };
 
   document.head.append(el('style', {}, `
-.nh{--ink:#2d2620;--paper:#f1e8d8;--rose:#b9737f}
-.nh-entrance{grid-column:1/-1;width:100%;margin:0;background:linear-gradient(#0003,#0006),url(library.webp) center/cover}
-.nh-paper{position:relative;background:var(--paper) repeating-linear-gradient(transparent 0 33px,#d6c5a855 33px 34px);color:var(--ink);border-radius:12px;padding:26px 20px 20px;margin:10px 0;box-shadow:0 6px 18px #0007}
-.nh-paper::before{content:"";position:absolute;top:-9px;left:50%;width:120px;height:22px;transform:translateX(-50%) rotate(-3deg);background:repeating-linear-gradient(45deg,#c58f99d9 0 7px,#dcb5bcd9 7px 14px);box-shadow:0 1px 2px #0003}
-.nh-paper h2,.nh-paper h3{color:var(--ink);margin:.6em 0 .3em}
-.nh-paper button{color:var(--ink);background:#fbf6ec;border:1px solid #9a8461;border-radius:8px}
-.nh-paper button:hover{background:#efdcd8}
+.nh-paper{position:relative;margin:4px 0}
+.nh-paper h2,.nh-paper h3{margin:.6em 0 .3em}
+.nh-paper button{min-height:44px}
 .nh-paper button:disabled{opacity:.45;cursor:default}
-.nh-paper button.nh-primary{background:#2f3b35;color:#f1e8d8;border-color:#2f3b35}
-.nh-paper button.nh-primary:hover{background:#633b49}
-.nh-paper .correct-option{background:#cfe3c8!important;border-color:#4e7a45!important;color:#1f3a1b!important}
-.nh-paper .wrong-option{background:#f0d0d3!important;border-color:#a2505d!important;color:#5a1f29!important}
+.nh-paper button.nh-primary{background:#633b49;border-color:#c5b29a}
+.nh-paper button.nh-primary:hover{background:#7a4a5a}
 .nh-wide{display:block;width:100%;margin:12px 0 4px!important}
-.nh-muted{color:#7a6a58}
+.nh-muted{color:#c5b29a}
 .nh-jp{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif TC",serif}
 .nh-big{font-size:1.45em;line-height:1.6;margin:.3em 0}
-.nh-hint{font-size:.85em;letter-spacing:.08em;color:#8a5a62;margin:.4em 0}
-.nh-text{font-size:1.15em;line-height:2;background:#fffaf0aa;padding:10px 12px;border-radius:8px}
+.nh-hint{font-size:.8em;letter-spacing:.12em;color:#c5b29a;margin:.4em 0}
+.nh-text{font-size:1.15em;line-height:2;background:#222a28;padding:10px 12px;border-radius:6px}
 .nh-greet{display:flex;gap:14px;align-items:center}
-.nh-greet img{float:none;margin:0;max-width:none;width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:center 12%;background:#2f3b35;border:2px solid #c9a0a8;flex:none}
+.nh-greet img{float:none;margin:0;max-width:none;width:64px;height:84px;border-radius:6px;object-fit:cover;object-position:center 12%;background:#222a28;border:1px solid #a38c6b88;flex:none}
 .nh-greet p{margin:2px 0}
-.nh-unit{background:#f6dfe0cc;border:1px solid #d9aab1;border-radius:10px;padding:14px;margin:16px 0}
+.nh-unit{background:#222a28;border:1px solid #a38c6b;border-radius:8px;padding:14px;margin:16px 0}
 .nh-unit h2{margin:.2em 0}
-.nh-tag{display:inline-block;border:1px dashed #b9737f;color:#9b4d5b;border-radius:4px;padding:0 6px;font-size:.75em;letter-spacing:.12em}
-.nh-taskhead{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}
-.nh-taskhead b{color:#9b4d5b}
+.nh-tag{display:inline-block;border:1px solid #a38c6b;color:#c5b29a;border-radius:4px;padding:0 6px;font-size:.75em;letter-spacing:.12em}
+.nh-taskhead{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px}
+.nh-taskhead b{color:#c5b29a;font-weight:500}
 .nh-tasks{display:flex;flex-direction:column;gap:6px}
-.nh-paper .nh-row{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:0;text-align:left;background:#fffaf0;border:1px solid #d8c7a9;border-radius:8px;padding:10px 12px}
-.nh-row small{color:#7a6a58;white-space:nowrap}
+.nh-paper .nh-row{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:0;text-align:left;background:#222a28;border:1px solid #a38c6b66;border-radius:6px;padding:10px 12px;min-height:50px}
+.nh-paper button.nh-row:hover{background:#38483f}
+.nh-row small{white-space:nowrap}
 div.nh-row>span{flex:1}
-.nh-paper .nh-mini{padding:4px 8px;margin:0;font-size:.8em}
+.nh-paper .nh-mini{padding:4px 10px;margin:0;font-size:.85em;min-height:36px}
 .nh-path{display:flex;flex-direction:column;gap:6px;margin:8px 0}
-.nh-paper .nh-node{display:flex;align-items:center;gap:12px;margin:0;text-align:left;background:#fffaf0;border:1px solid #d8c7a9;border-radius:30px;padding:6px 14px 6px 6px}
-.nh-node small{display:block;color:#7a6a58}
-.nh-dot{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#d9cdb9;color:#5a4d3f;flex:none;font-weight:600}
-.nh-node.is-open .nh-dot{background:#b9737f;color:#fff}
-.nh-node.is-done .nh-dot{background:#2f3b35;color:#f1e8d8}
-.nh-node.is-planned{opacity:.55;background:transparent;border:1px dashed #b8a78a;border-radius:30px;padding:6px 14px 6px 6px}
-.nh-foot{font-size:.82em;color:#7a6a58;margin-top:14px}
+.nh-paper .nh-node{display:flex;align-items:center;gap:12px;margin:0;text-align:left;background:#222a28;border:1px solid #a38c6b66;border-radius:6px;padding:6px 12px 6px 6px;min-height:50px}
+.nh-node small{display:block}
+.nh-dot{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#38483f;border:1px solid #a38c6b;flex:none}
+.nh-node.is-open .nh-dot{background:#633b49;border-color:#c5b29a}
+.nh-node.is-done .nh-dot{background:#45604b;border-color:#b4d2ad}
+.nh-paper .nh-node.is-planned{opacity:.55;background:transparent;border-style:dashed}
+.nh-foot{font-size:.82em;color:#c5b29a;margin-top:14px}
 .nh-sesstop{display:flex;align-items:center;gap:10px}
-.nh-sesstop progress{flex:1;accent-color:#b9737f}
-.nh-sesstop button{margin:0;padding:4px 10px}
+.nh-sesstop progress{flex:1}
+.nh-sesstop button{margin:0;padding:4px 12px}
 .nh-opts{display:grid;gap:8px;margin:12px 0}
-.nh-paper .nh-opt{margin:0;text-align:left;font-size:1.1em;padding:12px 14px}
-.nh-play{font-size:.9em}
-.nh-line{min-height:54px;border-bottom:2px solid #9a8461;display:flex;flex-wrap:wrap;gap:6px;padding:6px 0;margin:10px 0}
+.nh-paper .nh-opt{margin:0;text-align:left;font-size:1.1em;padding:12px 14px;min-height:52px}
+.nh-line{min-height:54px;border-bottom:1px solid #c5b29a;display:flex;flex-wrap:wrap;gap:6px;padding:6px 0;margin:10px 0}
 .nh-bank{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
-.nh-paper .nh-tile{margin:0;padding:8px 12px;font-size:1.1em;box-shadow:0 2px 0 #9a8461}
-.nh-note{background:#fffaf0cc;border-left:3px solid #c9a0a8;padding:8px 12px;margin:10px 0;border-radius:4px}
+.nh-paper .nh-tile{margin:0;padding:8px 14px;font-size:1.1em}
+.nh-note{background:#222a28;border-left:2px solid #a38c6b;padding:8px 12px;margin:10px 0;border-radius:4px}
 .nh-note p{margin:.3em 0}
 .nh-dialogue p{margin:.5em 0}
-.nh-dialogue small,.nh-parts small{display:block;color:#7a6a58}
+.nh-dialogue small,.nh-parts small{display:block}
 .nh-parts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.nh-parts>div{background:#fffaf0;border:1px solid #d8c7a9;border-radius:6px;padding:6px 10px}
+.nh-parts>div{background:#222a28;border:1px solid #a38c6b66;border-radius:6px;padding:6px 10px}
 .nh-kanji{display:flex;gap:14px;align-items:flex-start;margin:10px 0}
-.nh-k{font-size:52px;line-height:1;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif TC",serif;border:1px solid #c9a0a8;border-radius:6px;padding:8px;background:#fffaf0}
+.nh-k{font-size:52px;line-height:1;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif TC",serif;border:1px solid #a38c6b;border-radius:6px;padding:8px;background:#222a28}
 .nh-kanji p{margin:.2em 0}
-.nh-ta{width:100%;font-size:1.05em;border:1px solid #9a8461}
+.nh-ta{width:100%;font-size:16px;border:1px solid #a38c6b}
 .nh-wordlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
 .nh-paper .nh-word{margin:0;text-align:left}
-.nh-word small{display:block;color:#7a6a58}
+.nh-word small{display:block}
 .nh-fb{margin-top:0}
-.nh-fb .nh-wide{color:#f1e8d8}
 .nh-fb details{margin:6px 0}
-.nh-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.nh-stats>div{background:#fffaf0;border:1px solid #d8c7a9;border-radius:8px;padding:8px 10px}
-.nh-stats small{display:block;color:#7a6a58}
+.nh-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nh-stats>div{background:#222a28;border:1px solid #a38c6b66;border-radius:6px;padding:8px 10px}
+.nh-stats small{display:block}
 .nh-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:150px;align-items:end;margin:8px 0 4px}
 .nh-bars>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
-.nh-bar{display:block;width:70%;min-height:2px;background:#b9737f;border-radius:4px 4px 0 0}
+.nh-bar{display:block;width:70%;min-height:2px;background:#c5b29a;border-radius:3px 3px 0 0}
 .nh-bars small{font-size:11px}
+#view:has(.nh-insession)>.campus-back{display:none}
 .nh-center{text-align:center}.nh-center .nh-greet{justify-content:center;text-align:left}
-@media(max-width:600px){.nh-paper{padding:24px 14px 16px}.nh-big{font-size:1.3em}.nh-k{font-size:44px}}
+@media(min-width:700px){.nh-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.nh-big{font-size:1.3em}.nh-k{font-size:44px}}
 `));
-
   // 離線快取：網路優先，離線時改用上次載入的版本。
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
