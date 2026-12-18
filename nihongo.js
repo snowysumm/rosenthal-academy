@@ -106,35 +106,94 @@
     if (mode === 'reverse') {
       const opts = shuffle([w, ...wrong]);
       return { prompt: el('div', {}, el('p', { class: 'nh-hint', text: '選出對應的日文' }), el('p', { class: 'nh-big', text: w[2] })),
-        opts: opts.map(x => x[0]), a: opts.indexOf(w), why: `${w[0]}${w[3] ? '（' + w[3] + '）' : ''}：${w[2]}`, say: w[0], label: w[2] + ' → ' + w[0] };
+        opts: opts.map(x => x[0]), a: opts.indexOf(w), why: `${w[0]}${w[3] ? '（' + w[3] + '）' : ''}：${w[2]}`, say: w[0], label: w[2] + ' → ' + w[0], src: findSource(u, w[0]) };
     }
     const opts = shuffle([w, ...wrong]);
     const listen = mode === 'listen';
     return { prompt: el('div', {}, el('p', { class: 'nh-hint', text: listen ? '聽發音，選出意思' : '選出意思' }),
         listen ? el('p', {}, playBtn(w[0], '▶ 再聽一次')) : el('p', { class: 'nh-big nh-jp', text: w[0] }), listen ? null : playBtn(w[0])),
-      opts: opts.map(x => x[2]), a: opts.indexOf(w), why: `${w[0]}${w[3] ? '（' + w[3] + '）' : ''}：${w[2]}`, say: null, autoplay: listen ? w[0] : null, label: w[0] + ' → ' + w[2] };
+      opts: opts.map(x => x[2]), a: opts.indexOf(w), why: `${w[0]}${w[3] ? '（' + w[3] + '）' : ''}：${w[2]}`, say: null, autoplay: listen ? w[0] : null, label: w[0] + ' → ' + w[2], src: findSource(u, w[0]) };
   }
   function grammarQuestion(u, i) {
     const g = u.grammar[i], [q, o, a, why] = g.q, opts = shuffle(o.map((x, j) => [x, j === a]));
     return { prompt: el('div', {}, el('p', { class: 'nh-hint', text: '＿＿に 入る ものは どれですか（選出填入空格的答案）' }), el('p', { class: 'nh-big nh-jp', text: q })),
-      opts: opts.map(x => x[0]), a: opts.findIndex(x => x[1]), why: `${g.pt}：${why}`, label: q };
+      opts: opts.map(x => x[0]), a: opts.findIndex(x => x[1]), why: `${g.pt}：${why}`, label: q, src: { jp: g.ex[0], zh: g.ex[1], where: '文法例句 · ' + g.pt } };
   }
   function contextQuestion(u, kind) {
     const src = kind === 'l' ? u.dialogue.q : u.reading.q, [q, o, a, why] = src;
     const opts = shuffle(o.map((x, j) => [x, j === a]));
     const ctx = kind === 'l'
       ? el('div', {}, el('p', { class: 'nh-hint', text: '情景聽力 · ' + u.dialogue.scene }), playBtnLines(u.dialogue.lines), el('details', {}, el('summary', { text: '看對話文字' }), dialogueText(u.dialogue.lines)))
-      : el('div', {}, el('p', { class: 'nh-hint', text: '讀解 · 讀完回答問題' }), el('p', { class: 'nh-jp nh-text', text: u.reading.text }), playBtn(u.reading.text));
-    return { prompt: el('div', {}, ctx, el('p', { class: 'nh-big nh-jp', text: q })), opts: opts.map(x => x[0]), a: opts.findIndex(x => x[1]), why, label: q };
+      : (() => { const m = markedText(u.reading.text, u.vocab); return el('div', {}, el('p', { class: 'nh-hint', text: '讀解 · 讀完回答問題' }), m.p, playBtn(u.reading.text)); })();
+    return { prompt: el('div', {}, ctx, el('p', { class: 'nh-big nh-jp', text: q })), opts: opts.map(x => x[0]), a: opts.findIndex(x => x[1]), why, label: q, src: contextSource(u, kind, why) };
   }
   function analysisQuestion(u) {
     const p = u.analysis.pick, opts = shuffle(p.opts.map((x, j) => [x, j === p.a]));
     return { prompt: el('div', {}, el('p', { class: 'nh-hint', text: '句子解析' }), el('p', { class: 'nh-big nh-jp', text: p.q })),
-      opts: opts.map(x => x[0][0]), a: opts.findIndex(x => x[1]), why: p.opts[p.a][2], label: p.q, analysis: p.opts };
+      opts: opts.map(x => x[0][0]), a: opts.findIndex(x => x[1]), why: p.opts[p.a][2], label: p.q, analysis: p.opts, src: { jp: u.analysis.s, zh: u.analysis.zh, where: '句子解析原句' } };
   }
   function playBtnLines(lines) { return el('button', { class: 'nh-play', onclick: () => playLines(lines) }, '▶ 播放整段對話'); }
   function dialogueText(lines) {
     return el('div', { class: 'nh-dialogue' }, lines.map(([who, jp, zh]) => el('p', {}, el('b', { text: who + '：' }), el('span', { class: 'nh-jp', text: jp }), el('small', { text: zh }))));
+  }
+
+  // ---------- 原文出處 ----------
+  const norm = x => String(x).replace(/[\s　]/g, '');
+  function unitSentences(u) {
+    const out = [];
+    u.dialogue.lines.forEach(([who, jp, zh]) => out.push({ jp, zh, where: '對話 · ' + who, who }));
+    u.grammar.forEach(g => out.push({ jp: g.ex[0], zh: g.ex[1], where: '文法例句 · ' + g.pt }));
+    u.reading.text.split(/(?<=。)/).map(x => x.trim()).filter(Boolean).forEach(jp => out.push({ jp, zh: null, where: '讀解' }));
+    out.push({ jp: u.analysis.s, zh: u.analysis.zh, where: '句子解析' });
+    out.push({ jp: u.shadow[0], zh: u.shadow[1], where: '跟讀' });
+    return out;
+  }
+  function findSource(u, needle, only) {
+    const n = norm(needle); if (!u || !n) return null;
+    return unitSentences(u).find(x => (!only || x.where.startsWith(only)) && norm(x.jp).includes(n)) || null;
+  }
+  const quotesIn = t => [...String(t).matchAll(/「([^」]+)」/g)].map(m => m[1]);
+  function contextSource(u, kind, why) {
+    for (const q of quotesIn(why)) {
+      const parts = q.split(/(?<=。)/).map(x => x.trim()).filter(Boolean);
+      const hit = findSource(u, parts[0] || q, kind === 'l' ? '對話' : '讀解');
+      if (hit) return kind === 'r' && parts.length > 1 ? { jp: q, zh: null, where: '讀解' } : hit;
+    }
+    return kind === 'l' ? null : { jp: u.reading.text, zh: u.reading.zh, where: '讀解全文' };
+  }
+  function quoteBox(src) {
+    return el('blockquote', { class: 'nh-quote' }, el('small', { text: '原文 · ' + src.where }),
+      el('p', { class: 'nh-jp', text: src.jp }), src.zh ? el('small', { class: 'nh-quote-zh', text: src.zh }) : null,
+      el('div', {}, playBtn(src.jp, '▶ 聽原文', src.who)));
+  }
+  // 單字第四欄可能是漢字寫法，也可能是中文補充說明
+  function wordForms(w) {
+    const raw = w[3] || '', seg = raw.split(/[，（]/)[0].trim();
+    const kanji = seg && seg !== w[0] && !/形容詞|的|結尾/.test(seg) && (/[ぁ-んァ-ン]/.test(seg) || seg.length <= 4) ? seg : '';
+    const note = (kanji ? raw.slice(seg.length) : raw).replace(/^[，、\s]+/, '').replace(/^（(.*)）$/, '$1').trim();
+    return { kanji, note };
+  }
+  // 讀解：標出本課單字，下方列出讀音與意思
+  function markedText(text, vocab) {
+    const words = [...vocab].filter(w => w[0].length > 1).sort((a, b) => b[0].length - a[0].length);
+    const p = el('p', { class: 'nh-jp nh-text' }), used = [];
+    let i = 0, buf = '';
+    while (i < text.length) {
+      const w = words.find(x => text.startsWith(x[0], i));
+      if (w) {
+        if (buf) { p.append(buf); buf = ''; }
+        p.append(el('mark', { class: 'nh-mark', onclick: () => { window.speechSynthesis?.cancel(); speak(w[0]); } }, w[0]));
+        if (!used.includes(w)) used.push(w);
+        i += w[0].length;
+      } else buf += text[i++];
+    }
+    if (buf) p.append(buf);
+    return { p, used };
+  }
+  function keyList(used) {
+    if (!used.length) return null;
+    return el('div', { class: 'nh-keys' }, el('small', { text: '重點單字 · 點文中的字可以聽發音' }),
+      used.map(w => { const f = wordForms(w); return el('div', {}, el('b', { class: 'nh-jp', text: w[0] }), f.kanji ? el('span', { class: 'nh-jp nh-muted', text: f.kanji }) : null, el('span', { text: w[2] })); }));
   }
 
   // ---------- 佇列 ----------
@@ -180,7 +239,7 @@
   const cardId = it => ({ qV: 'v', qG: 'g', build: 'b', qL: 'l', qR: 'r', qA: 'a' }[it.t]) + '|' + it.u + (['qV', 'qG', 'build'].includes(it.t) ? '|' + it.i : '');
 
   // ---------- 畫面狀態 ----------
-  let view = 'home', sess = null, unitFocus = null, tick = 0;
+  let view = 'home', sess = null, unitFocus = null, tick = 0, flash = null;
   function addTime() {
     const now = Date.now();
     if (tick) todayLog().sec += Math.min(90, Math.round((now - tick) / 1000));
@@ -259,6 +318,7 @@
       el('div', { class: 'nh-paper' },
         el('div', { class: 'nh-greet' }, portrait('smile'),
           el('div', {}, el('small', { text: 'NOCTIEL · 日語手帳' }), el('p', { text: greeting(doneCount) }), el('small', { class: 'nh-muted', text: `連續 ${streak()} 天 · 今天 ${Math.round(log.sec / 60)} 分鐘` }))),
+        dailyLine(),
         el('div', { class: 'nh-unit' },
           el('div', {}, el('span', { class: 'nh-tag', text: 'UNIT ' + pad(ti + 1) }), ' ', el('span', { class: 'nh-jp nh-muted', text: target.jp })),
           el('h2', { text: target.title }),
@@ -270,7 +330,11 @@
         el('div', { class: 'nh-taskhead' }, el('h3', { text: '穿插複習' }), el('small', { text: 'FSRS 排程' })),
         el('div', { class: 'nh-tasks' },
           el('button', { class: 'nh-row', onclick: () => start('review') }, el('span', { text: '今天到期的複習' }), el('small', { text: `${due} 張 ›` })),
-          el('button', { class: 'nh-row', onclick: () => nav('wrong') }, el('span', { text: '錯題本' }), el('small', { text: `${wrongN} 題 ›` })),
+          el('button', { class: 'nh-row', onclick: () => nav('wrong') }, el('span', { text: '錯題本' }), el('small', { text: `${wrongN} 題 ›` }))),
+        el('div', { class: 'nh-taskhead' }, el('h3', { text: '隨身工具' })),
+        el('div', { class: 'nh-tasks' },
+          el('button', { class: 'nh-row', onclick: () => openFlash(cu ? 'unit:' + cu.id : 'all') }, el('span', { text: '單字卡' }), el('small', { text: '翻面背單字 ›' })),
+          el('button', { class: 'nh-row', onclick: () => nav('gcards') }, el('span', { text: '文法卡' }), el('small', { text: '接續與例句 ›' })),
           el('button', { class: 'nh-row', onclick: () => nav('stats') }, el('span', { text: '學習統計' }), el('small', { text: '›' }))),
         el('h3', { text: '課程地圖 · N5 → N4' }),
         el('div', { class: 'nh-path' },
@@ -334,7 +398,7 @@
         opts.querySelectorAll('button').forEach((b, k) => { b.disabled = true; if (k === q.a) b.classList.add('correct-option'); else if (k === j) b.classList.add('wrong-option'); });
         grade(it, ok, q.label);
         if (q.say) speak(q.say);
-        feedback(fb, ok, q.why, q.analysis, nextBtn());
+        feedback(fb, ok, q.why, q.analysis, nextBtn(), q.src);
       } }, o)));
       body.append(opts);
     };
@@ -359,7 +423,8 @@
     } else if (it.t === 'qL') ask(contextQuestion(u, 'l'));
     else if (it.t === 'reading') {
       const r = u.reading;
-      body.append(el('p', { class: 'nh-hint', text: '閱讀' }), el('p', { class: 'nh-jp nh-text', text: r.text }), playBtn(r.text),
+      const m = markedText(r.text, u.vocab);
+      body.append(el('p', { class: 'nh-hint', text: '閱讀' }), m.p, playBtn(r.text), keyList(m.used),
         el('details', {}, el('summary', { text: '看翻譯' }), el('p', { text: r.zh })), nextBtn('讀完了 →'));
     } else if (it.t === 'qR') ask(contextQuestion(u, 'r'));
     else if (it.t === 'analysis') {
@@ -400,7 +465,7 @@
       grade(it, ok, zh);
       speak(ans.join(''));
       check.remove();
-      feedback(fb, ok, '正確順序：' + ans.join(' '), null, nextBtn());
+      feedback(fb, ok, '正確順序：' + ans.join(' '), null, nextBtn(), findSource(u, ans.join('')) || { jp: ans.join(' '), zh, where: '造句' });
     });
     body.append(el('p', { class: 'nh-hint', text: '造句 · 依中文排出日文' }), el('p', { class: 'nh-big', text: zh }), lineBox, bankBox, check);
     paint();
@@ -440,9 +505,11 @@
     return Math.round(100 * hit / Math.max(b.length, a.length));
   }
 
-  function feedback(box, ok, why, analysis, next) {
+  function feedback(box, ok, why, analysis, next, src) {
     box.className = 'teacher-feedback nh-fb';
-    const parts = [el('small', { text: 'NOCTIEL · 墨夜' }), el('p', { text: pickOne(ok ? GOOD : MISS) }), el('p', { class: 'nh-jp', text: why })];
+    const parts = [el('small', { text: 'NOCTIEL · 墨夜' }), el('p', { text: pickOne(ok ? GOOD : MISS) })];
+    if (!ok && src) parts.push(el('p', { text: pickOne(['這句的原文在這裡。', '先看這一句是怎麼寫的。', '答案就藏在這句裡。']) }), quoteBox(src));
+    parts.push(el('p', { class: 'nh-jp', text: why }));
     if (analysis) parts.push(el('details', { open: ok ? null : '' }, el('summary', { text: '選項辨析' }),
       analysis.map(([jp, zh, note]) => el('p', {}, el('b', { class: 'nh-jp', text: jp }), ' ', el('span', { text: zh }), el('br'), el('small', { text: note })))));
     parts.push(next);
@@ -501,6 +568,78 @@
       el('p', { class: 'nh-foot', text: '「穩固記憶」指預計 21 天後仍記得 90% 的卡片。複習排程使用 FSRS 預設參數，目標記憶率 90%。' })));
   }
 
+
+  // ---------- 今日一句 ----------
+  function dailyLine() {
+    const pool = NH_UNITS.filter((u, i) => unlocked(i)).flatMap(u => [
+      ...u.dialogue.lines.filter(l => norm(l[1]).length >= 6).map(([who, jp, zh]) => ({ jp, zh, who })),
+      ...u.grammar.map(g => ({ jp: g.ex[0], zh: g.ex[1] })), { jp: u.shadow[0], zh: u.shadow[1] }]);
+    if (!pool.length) return null;
+    let h = 0; for (const c of today()) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const x = pool[h % pool.length];
+    return el('button', { class: 'nh-daily', onclick: () => { window.speechSynthesis?.cancel(); speak(x.jp, x.who); } },
+      el('small', { text: '今日一句 · 點一下聽發音' }), el('span', { class: 'nh-jp nh-daily-jp', text: x.jp }), el('small', { class: 'nh-daily-zh', text: x.zh }));
+  }
+
+  // ---------- 單字卡 ----------
+  function flashWords(scope) {
+    if (scope === 'learned') {
+      const ids = Object.keys(st().cards).filter(id => id[0] === 'v');
+      return ids.map(id => { const [, uid, i] = id.split('|'); return unitById(uid)?.vocab[+i]; }).filter(Boolean);
+    }
+    if (scope.startsWith('unit:')) return unitById(scope.slice(5))?.vocab || [];
+    return NH_UNITS.flatMap(u => u.vocab);
+  }
+  function openFlash(scope) {
+    const words = flashWords(scope);
+    flash = { scope, words: words.length ? words : NH_UNITS[0].vocab, pos: 0, flipped: false };
+    nav('flash');
+  }
+  function flashView() {
+    const f = flash, w = f.words[f.pos], N = f.words.length;
+    const move = d => { f.pos = (f.pos + d + N) % N; f.flipped = false; nhRender(); };
+    const sel = el('select', { class: 'nh-select', 'aria-label': '選擇單字範圍', onchange: e => openFlash(e.target.value) },
+      [['all', `全部 N5（${NH_UNITS.reduce((a, u) => a + u.vocab.length, 0)} 字）`], ['learned', '學過的單字'], ...NH_UNITS.map((u, i) => ['unit:' + u.id, `第 ${i + 1} 課 · ${u.title}`])]
+        .map(([v, t]) => el('option', { value: v, selected: v === f.scope ? '' : null }, t)));
+    const card = el('button', { class: 'nh-flash' + (f.flipped ? ' is-back' : ''), 'aria-label': f.flipped ? '翻回日文' : '翻面看意思', onclick: () => { f.flipped = !f.flipped; nhRender(); } },
+      f.flipped
+        ? el('span', { class: 'nh-flash-face' }, el('small', { text: 'MEANING' }), el('span', { class: 'nh-flash-zh', text: w[2] }),
+            el('span', { class: 'nh-jp nh-flash-sub', text: wordForms(w).kanji ? `${w[0]}（${wordForms(w).kanji}）` : w[0] }),
+            wordForms(w).note ? el('small', { class: 'nh-muted', text: wordForms(w).note }) : null)
+        : el('span', { class: 'nh-flash-face' }, el('small', { text: 'JAPANESE' }), el('span', { class: 'nh-jp nh-flash-jp', text: w[0] }), el('small', { class: 'nh-muted', text: '點一下翻面' })));
+    let x0 = null;
+    card.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    card.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) { e.preventDefault(); move(dx < 0 ? 1 : -1); } });
+    return frame(el('div', { class: 'nh-paper' },
+      el('button', { onclick: () => nav('home') }, '← 回手帳'), el('h2', { text: '單字卡' }),
+      sel, el('p', { class: 'nh-flash-count' }, el('b', { text: String(f.pos + 1) }), ` / ${N}`),
+      card,
+      el('div', { class: 'nh-flash-bar' },
+        el('button', { 'aria-label': '上一張', onclick: () => move(-1) }, '‹ 上一張'),
+        el('button', { onclick: () => { window.speechSynthesis?.cancel(); speak(w[0]); } }, '▶ 發音'),
+        el('button', { onclick: () => { f.words = shuffle(f.words); f.pos = 0; f.flipped = false; nhRender(); } }, '洗牌'),
+        el('button', { 'aria-label': '下一張', onclick: () => move(1) }, '下一張 ›')),
+      el('p', { class: 'nh-foot', text: '左右滑動也可以換卡。單字卡只用來翻閱，不會影響複習排程。' })));
+  }
+
+  // ---------- 文法卡 ----------
+  function grammarCardsView() {
+    return frame(el('div', { class: 'nh-paper' },
+      el('button', { onclick: () => nav('home') }, '← 回手帳'), el('h2', { text: '文法卡' }),
+      el('p', { class: 'nh-muted', text: '每張卡：接續方式、一句話意思、一個例句。點例句可以聽發音。' }),
+      NH_UNITS.map((u, i) => el('section', { class: 'nh-gsec' },
+        el('h3', {}, el('span', { class: 'nh-tag', text: 'UNIT ' + pad(i + 1) }), ' ', u.title),
+        u.grammar.map((g, k) => {
+          const [conn, brief] = (typeof NH_GRAMMAR_CARDS !== 'undefined' && NH_GRAMMAR_CARDS[u.id]?.[k]) || [g.pt, g.zh];
+          return el('div', { class: 'nh-gcard' },
+            el('b', { class: 'nh-jp', text: g.pt }),
+            el('p', { class: 'nh-gconn' }, el('small', { text: '接續' }), el('span', { class: 'nh-jp', text: conn })),
+            el('p', { class: 'nh-gbrief', text: brief }),
+            el('button', { class: 'nh-gex', onclick: () => { window.speechSynthesis?.cancel(); speak(g.ex[0]); } },
+              el('span', { class: 'nh-jp', text: '▶ ' + g.ex[0] }), el('small', { text: g.ex[1] })));
+        })))));
+  }
+
   function nhRender() {
     const v = $('view');
     let node;
@@ -509,6 +648,8 @@
     else if (view === 'unit' && unitFocus) node = unitView();
     else if (view === 'wrong') node = wrongView();
     else if (view === 'stats') node = statsView();
+    else if (view === 'flash' && flash) node = flashView();
+    else if (view === 'gcards') node = grammarCardsView();
     else { view = 'home'; node = homeView(); }
     v.replaceChildren(node);
     if (typeof campusBack === 'function') campusBack();
@@ -602,6 +743,33 @@ div.nh-row>span{flex:1}
 .nh-bars>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
 .nh-bar{display:block;width:70%;min-height:2px;background:#c5b29a;border-radius:3px 3px 0 0}
 .nh-bars small{font-size:11px}
+.nh-daily{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:14px 0 0;padding:12px 14px;text-align:left;background:linear-gradient(90deg,#633b4955,#222a28 80%);border:1px solid #a38c6b;border-radius:8px}
+.nh-daily-jp{font-size:1.2em;line-height:1.6}
+.nh-quote{margin:8px 0;padding:8px 12px;border-left:2px solid #efdcb4;background:#1b2220;border-radius:0 6px 6px 0}
+.nh-quote p{margin:.2em 0;font-size:1.08em}
+.nh-quote .nh-quote-zh{display:block}
+.nh-quote button{margin:4px 0 0;min-height:36px;padding:4px 10px;font-size:.85em}
+.nh-mark{background:none;color:#efdcb4;border-bottom:1px solid #c5b29a;cursor:pointer;padding:0 1px}
+.nh-keys{display:grid;gap:4px;margin:10px 0;padding:10px 12px;background:#222a28;border:1px solid #a38c6b66;border-radius:6px}
+.nh-keys>div{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.nh-select{width:100%;min-height:44px;padding:8px 10px;border-radius:6px;font-size:16px;margin:4px 0 8px;background:#222a28;color:#eee7de;border:1px solid #a38c6b}
+.nh-flash-count{text-align:center;margin:6px 0;color:#c5b29a}
+.nh-flash-count b{color:#efdcb4;font-weight:500}
+.nh-paper .nh-flash{display:grid;place-items:center;width:100%;min-height:240px;margin:4px 0 12px;padding:20px;background:radial-gradient(circle at 50% 30%,#2e3935,#1b2220);border:1px solid #c5b29a;border-radius:12px;box-shadow:0 0 0 4px #1b2220,0 0 0 5px #a38c6b66,0 10px 24px #0008}
+.nh-paper .nh-flash.is-back{background:radial-gradient(circle at 50% 30%,#4a2c37,#241a1e)}
+.nh-flash-face{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.nh-flash-jp{font-size:2.4rem;line-height:1.3;letter-spacing:.06em}
+.nh-flash-zh{font-size:1.9rem;line-height:1.3}
+.nh-flash-sub{font-size:1.1rem;color:#c5b29a}
+.nh-flash-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.nh-flash-bar button{margin:0;padding:8px 2px;font-size:.9em}
+.nh-gsec h3{display:flex;align-items:center;gap:8px;margin:18px 0 8px}
+.nh-gcard{background:#222a28;border:1px solid #a38c6b66;border-radius:8px;padding:12px 14px;margin:8px 0}
+.nh-gcard>b{font-size:1.1em;font-weight:500;color:#efdcb4}
+.nh-gconn{margin:6px 0 2px;display:flex;gap:8px;align-items:baseline;flex-wrap:nowrap}
+.nh-gconn small{border:1px solid #a38c6b;border-radius:3px;padding:0 5px;font-size:11px;letter-spacing:.1em;flex-shrink:0;white-space:nowrap}
+.nh-gbrief{margin:2px 0 6px}
+.nh-paper .nh-gex{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:0;text-align:left;background:#1b2220;border:1px solid #a38c6b44}
 #view:has(.nh-insession)>.campus-back{display:none}
 .nh-center{text-align:center}.nh-center .nh-greet{justify-content:center;text-align:left}
 @media(min-width:700px){.nh-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}

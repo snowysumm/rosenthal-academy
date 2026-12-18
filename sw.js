@@ -1,7 +1,7 @@
 // 羅森塔爾學院 · 離線快取
 // 網路優先：有網路時一律載入最新版本並更新快取；離線時改用上次的版本。
 // 只處理本站檔案，Firebase、Google 字型等外部服務不經過這裡。
-const CACHE = 'rosenthal-academy-v1.7.0-tabs';
+const CACHE = 'rosenthal-academy-v1.7.0-tools';
 const SHELL = [
   './', 'index.html', 'release-1.6.js', 'nihongo-data.js', 'nihongo.js', 'campus-nav.js',
   'cloud-save.js', 'cloud-save-core.js', 'firebase-config.js', 'apple-touch-icon.png',
