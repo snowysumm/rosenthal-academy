@@ -113,7 +113,9 @@ function paint() {
       update('請先儲存筆記，再登出');
       return;
     }
-    if (await sync() === false && account &&
+    // Skip the warning when nothing local is waiting; sync() also returns false when throttled.
+    const synced = !account.local || payload(account.local) === account.base?.save || await sync();
+    if (!synced && account &&
         !confirm('仍有本機進度尚未同步。登出後會保留在此瀏覽器的帳號存檔。確定登出？')) return;
     await api.signOut(auth).catch(() => update('登出失敗，請再試一次'));
   });
