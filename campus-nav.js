@@ -1,5 +1,5 @@
 // 校園導覽：手機版底部分頁列（乙女遊戲風）。
-// 校園、日文、今日、英文、收藏五個分頁；日文、英文、收藏各有一頁入口卡片。
+// 房間、聊天、今日、手帳、收藏五個分頁；手帳分日文（墨夜）與英文（莫伊）兩頁入口卡片，收藏也有一頁。
 (function () {
   const nav = document.getElementById('nav');
   if (!nav) return;
@@ -36,20 +36,22 @@
   };
 
   const TAB_OF = {
-    home: 'home', tasks: 'today',
-    'hub-jp': 'jp', nihongo: 'jp', daily: 'jp', kana: 'jp', lyrics: 'jp',
-    'hub-en': 'en', course: 'en', business: 'en', english: 'en', legacyEN: 'en',
+    home: 'room', chat: 'chat', tasks: 'today',
+    'hub-jp': 'study', nihongo: 'study', daily: 'study', kana: 'study', lyrics: 'study',
+    'hub-en': 'study', course: 'study', business: 'study', english: 'study', legacyEN: 'study',
     'hub-col': 'col', story: 'col', gallery: 'col', cards: 'col', notes: 'col',
   };
+  const studyHub = () => (s.roomChar === 'moy' ? 'hub-en' : 'hub-jp');
 
   const ICONS = {
-    home: '<path d="M4 20V10l8-6 8 6v10"/><path d="M9.5 20v-5.5a2.5 2.5 0 0 1 5 0V20"/><path d="M12 4V2"/>',
+    room: '<path d="M4 20V10l8-6 8 6v10"/><path d="M9.5 20v-5.5a2.5 2.5 0 0 1 5 0V20"/><path d="M12 4V2"/>',
+    chat: '<path d="M5 6.5h14v9.5H11l-4 3.2V16H5z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/>',
     jp: '<path d="M5 4h14v16H5z"/><path d="M8.5 9h7M12 7v6.5c0 2-1.4 3.2-3 3.2-1.2 0-1.8-.8-1.8-1.6 0-1.8 2.6-3 6-2.2 1.6.4 2.3 1.2 2.3 2.2"/>',
     today: '<path d="M12 3l2.3 5.4 5.7.5-4.4 3.8 1.4 5.6L12 15.3l-5 3 1.4-5.6L4 8.9l5.7-.5z"/>',
-    en: '<path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z"/><path d="M12 5.5V19"/>',
+    study: '<path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z"/><path d="M12 5.5V19"/>',
     col: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   };
-  const TABS = [['home', '校園', () => go('home')], ['jp', '日文', () => go('hub-jp')], ['today', '今日', () => go('tasks')], ['en', '英文', () => go('hub-en')], ['col', '收藏', () => go('hub-col')]];
+  const TABS = [['room', '房間', () => go('home')], ['chat', '聊天', () => go('chat')], ['today', '今日', () => go('tasks')], ['study', '手帳', () => go(studyHub())], ['col', '收藏', () => go('hub-col')]];
 
   function mk(tag, cls, text) {
     const e = document.createElement(tag);
@@ -87,7 +89,7 @@
   document.body.append(bar);
 
   function syncBar() {
-    const t = document.body.classList.contains('in-room') ? '' : (TAB_OF[page] || 'home');
+    const t = document.body.classList.contains('in-room') ? '' : (TAB_OF[page] || 'room');
     for (const [k, b] of Object.entries(buttons)) {
       const on = k === t;
       b.classList.toggle('is-active', on);
@@ -112,6 +114,17 @@
       mk('p', 'hub-line', h.who ? `${h.who}：「${h.line}」` : h.line));
     banner.append(txt);
     const list = mk('div', 'hub-list');
+    let seg = null;
+    if (key === 'hub-jp' || key === 'hub-en') {
+      seg = mk('div', 'hub-seg');
+      for (const [k2, label] of [['hub-jp', '日文 · 墨夜'], ['hub-en', '英文 · 莫伊']]) {
+        const b = mk('button', 'hub-segb' + (k2 === key ? ' is-on' : ''), label);
+        b.type = 'button';
+        if (k2 === key) b.setAttribute('aria-current', 'page');
+        b.onclick = () => go(k2);
+        seg.append(b);
+      }
+    }
     for (const [k, label, sub, fn] of h.items) {
       const b = mk('button', 'hub-card' + (k === 'nihongo' ? ' is-feature' : ''));
       b.type = 'button';
@@ -122,7 +135,7 @@
       b.onclick = fn;
       list.append(b);
     }
-    v.replaceChildren(banner, list);
+    v.replaceChildren(...(seg ? [seg] : []), banner, list);
   }
 
   const renderBase = render;
@@ -185,6 +198,9 @@ body.in-room,body[data-page="vnStory"],body:has(.nh-insession){padding-bottom:0}
 .hub-card-label{font-size:1.08rem;line-height:1.4;letter-spacing:.06em}
 .hub-card-sub{font-size:12px;letter-spacing:.08em;line-height:1.4}
 .hub-card-arrow{color:#c5b29a;font-size:1.4rem;line-height:1;flex:none}
+.hub-seg{display:flex;gap:8px;margin:0 0 12px}
+.hub-seg .hub-segb{flex:1;min-height:44px;margin:0;border-radius:22px;font-size:14px;letter-spacing:.08em}
+.hub-seg .hub-segb.is-on{background:#633b49;border-color:#efdcb4;color:#f6ead2}
 @media(min-width:760px){.tabbar{left:50%;right:auto;width:560px;transform:translateX(-50%);border:1px solid #a38c6b;border-bottom:0;border-radius:14px 14px 0 0}.hub-list{grid-template-columns:1fr 1fr}.hub-portrait{height:130%}}
 `;
   document.head.append(style);
