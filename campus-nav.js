@@ -160,22 +160,15 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 body .campus-back{display:none}
 .tabbar{position:fixed;z-index:50;left:0;right:0;bottom:0;display:flex;align-items:flex-end;
   padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));
-  background:linear-gradient(180deg,#1d2522f0,#121816fa);border-top:1px solid #a38c6b;box-shadow:0 -1px 0 #a38c6b33 inset,0 -10px 24px #0008;
+  background:#141a18f2;border-top:1px solid #eee7de1f;
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.tabbar::before{content:"";position:absolute;left:50%;top:-1px;width:200px;height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#efdcb4,transparent)}
 .tabbar .tab{flex:1 1 0;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;margin:0;padding:6px 0 2px;background:transparent;border:0;border-radius:0;color:#a8977d;font-size:11px;letter-spacing:.14em}
 .tabbar .tab:hover{background:transparent;color:#eee7de}
 .tab-icon{display:grid;place-items:center;width:30px;height:30px}
 .tab-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.tabbar .tab.is-active{color:#efdcb4;text-shadow:0 0 8px #efdcb480}
-.tabbar .tab.is-active .tab-icon svg{filter:drop-shadow(0 0 4px #efdcb499)}
-.tabbar .tab.is-active::before{content:"";position:absolute;top:0;left:50%;margin-left:-3px;width:6px;height:6px;background:#efdcb4;transform:rotate(45deg);box-shadow:0 0 6px #efdcb4}
-.tabbar .tab-today{margin-top:-26px}
-.tabbar .tab-today .tab-icon{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8a5466,#633b49 55%,#3f2530);border:1px solid #efdcb4;box-shadow:0 0 0 3px #1a201e,0 0 0 4px #a38c6b,0 6px 16px #000a;color:#f6ead2}
-.tabbar .tab-today .tab-icon svg{width:28px;height:28px}
-.tabbar .tab-today.is-active::before{display:none}
-.tabbar .tab-today.is-active .tab-icon{box-shadow:0 0 0 3px #1a201e,0 0 0 4px #efdcb4,0 0 18px #efdcb466,0 6px 16px #000a}
-.tabbar .tab-today.has-dot::after{content:"";position:absolute;top:4px;left:calc(50% + 16px);width:10px;height:10px;border-radius:50%;background:#d4a1a1;border:2px solid #1a201e}
+.tabbar .tab.is-active{color:#efdcb4}
+.tabbar .tab.is-active::before{content:"";position:absolute;top:0;left:50%;margin-left:-9px;width:18px;height:2px;border-radius:1px;background:#efdcb4}
+.tabbar .tab-today.has-dot::after{content:"";position:absolute;top:6px;left:calc(50% + 8px);width:7px;height:7px;border-radius:50%;background:#d4a1a1}
 body.in-room .tabbar,body[data-page="vnStory"] .tabbar,body:has(.nh-insession) .tabbar{display:none}
 body.in-room,body[data-page="vnStory"],body:has(.nh-insession){padding-bottom:0}
 .hub-banner{position:relative;display:flex;align-items:flex-end;min-height:190px;margin:0 0 18px;padding:18px;border:1px solid #a38c6b;border-radius:10px;overflow:hidden;
