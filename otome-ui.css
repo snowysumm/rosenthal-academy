@@ -126,7 +126,7 @@ body:not(.campus-detail) #otomeHome{display:block}
 .oh::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(180deg,var(--shade-top) 0,transparent 20%,transparent 52%,var(--shade-bottom) 100%)}
 .oh-figure{
-  position:absolute;left:50%;top:7%;height:148%;aspect-ratio:560/1544;
+  position:absolute;left:50%;top:max(7%,74px);height:148%;aspect-ratio:560/1544;
   transform:translateX(-50%);margin:0;padding:0;border:0;border-radius:0;background:none;
   cursor:pointer;filter:drop-shadow(0 12px 30px rgba(0,0,0,.35));
 }
@@ -134,21 +134,21 @@ body:not(.campus-detail) #otomeHome{display:block}
 .oh-figure img{display:block;width:100%;height:100%;object-fit:contain;object-position:top}
 
 /* top bar */
-.oh-top{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.oh-status{display:flex;align-items:flex-end;gap:12px;padding:10px 14px;background:var(--panel);
+.oh-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.oh-status{display:flex;align-items:center;gap:10px;padding:6px 12px;background:var(--panel);
   -webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));border:1px solid var(--line-soft);border-radius:var(--radius)}
 .oh-lv{font-family:'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;line-height:1;color:var(--accent)}
-.oh-lv small{display:block;font-size:11px;letter-spacing:.24em;color:var(--muted)}
-.oh-lv b{font-size:30px;font-weight:500}
-.oh-exp{min-width:104px;padding-bottom:3px}
-.oh-exp i{display:block;height:2px;background:var(--line-soft);margin:0 0 5px}
+.oh-lv small{display:inline;font-size:10px;letter-spacing:.2em;color:var(--muted);margin-right:4px}
+.oh-lv b{font-size:20px;font-weight:500}
+.oh-exp{min-width:78px;padding-bottom:0}
+.oh-exp i{display:block;height:2px;background:var(--line-soft);margin:0 0 3px}
 .oh-exp i::before{content:"";display:block;height:100%;width:var(--exp,0%);background:var(--accent)}
-.oh-exp small{display:block;font-size:11px;letter-spacing:.08em}
-.oh-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.oh-exp small{display:block;font-size:10px;letter-spacing:.06em}
+.oh-right{display:flex;flex-direction:row;align-items:center;gap:8px}
 .oh-date{text-align:right;font-family:'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;line-height:1.05;color:#fbf6ef;text-shadow:0 1px 10px rgba(0,0,0,.6)}
-.oh-date b{display:block;font-size:30px;font-weight:500;letter-spacing:.06em}
-.oh-date small{font-size:12px;letter-spacing:.3em;color:inherit;opacity:.85}
-.oh-theme{display:grid;place-items:center;width:38px;height:38px;margin:0;padding:0;border-radius:50%;background:var(--panel);
+.oh-date b{display:block;font-size:20px;font-weight:500;letter-spacing:.06em}
+.oh-date small{font-size:10px;letter-spacing:.28em;color:inherit;opacity:.85}
+.oh-theme{display:grid;place-items:center;width:36px;height:36px;margin:0;padding:0;border-radius:50%;background:var(--panel);
   -webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));border-color:var(--line-soft)}
 .oh-theme .oh-icon{width:18px;height:18px}
 
@@ -187,7 +187,7 @@ body:not(.campus-detail) #otomeHome{display:block}
 @keyframes oh-blink{50%{opacity:.2;transform:translateY(3px) rotate(45deg)}}
 
 @media(min-width:900px){
-  .oh-figure{left:38%;height:162%;top:6%}
+  .oh-figure{left:38%;height:162%;top:max(6%,84px)}
   .oh-top{left:max(24px,calc(50% - 480px));right:max(24px,calc(50% - 480px));top:22px}
   .oh-side{right:max(24px,calc(50% - 480px))}
   .oh-side button{width:60px;height:62px;font-size:11px}
